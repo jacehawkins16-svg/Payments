@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support My Work - Donation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <!-- Main Donation Card Container -->
+    <div id="donation-app" class="w-full max-w-lg bg-white shadow-2xl rounded-xl p-8 transition-all duration-300">
+        <header class="text-center mb-8">
+            <div class="text-indigo-600 mb-2">
+                <!-- Inline SVG Heart Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-800">Support My Work</h1>
+            <p class="text-gray-500 mt-2">Choose an amount to help keep the lights on!</p>
+        </header>
+
+        <!-- Donation Amount Selection Grid -->
+        <div id="amount-grid" class="grid grid-cols-3 gap-3 mb-6">
+            <!-- Amounts will be rendered here by JS -->
+        </div>
+
+        <!-- Custom Amount Input -->
+        <div class="mb-8">
+            <label for="custom-amount" class="block text-sm font-medium text-gray-700 mb-2">Or enter a custom amount:</label>
+            <div class="relative rounded-lg shadow-sm">
+                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                    <span class="text-gray-500 sm:text-sm">$</span>
+                </div>
+                <input type="number" id="custom-amount" min="1" step="1"
+                       class="block w-full rounded-lg border-2 border-gray-300 pl-7 pr-12 py-3 text-lg focus:ring-indigo-500 focus:border-indigo-500 transition-colors duration-150"
+                       placeholder="25.00"
+                       oninput="handleCustomAmountInput(this.value)">
+            </div>
+            <p id="custom-amount-error" class="text-sm text-red-500 mt-1 hidden">Please enter a valid amount.</p>
+        </div>
+
+        <!-- Donation Button -->
+        <button id="donate-button"
+                class="w-full bg-indigo-600 text-white py-3 rounded-lg text-xl font-semibold shadow-lg hover:bg-indigo-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+            Continue to Payment
+        </button>
+
+        <!-- Integration Guide Modal (Simulating External Payment Initiation) -->
+        <div id="integration-guide-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden flex items-center justify-center p-4 z-50 transition-opacity duration-300">
+            <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-sm text-center transform scale-95 transition-transform duration-300">
+                <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-blue-100 mb-4">
+                    <!-- Link Icon -->
+                    <svg class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.101l1.102 1.102m0 0a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-900">Next Step: Real Payments</h3>
+                <p class="mt-4 text-base text-gray-700">
+                    To accept a real <span id="final-amount-guide" class="font-bold text-blue-700">$0.00</span> donation, you must securely link to an external payment service (like PayPal or Stripe).
+                </p>
+                <p class="mt-2 text-sm text-gray-600 font-bold text-red-500">
+                    <span class="font-bold text-red-700">Crucial Step:</span> Please talk to a parent or guardian. They will need to set up a valid payment account for you, as most services require you to be 18.
+                </p>
+                <p class="mt-4 text-sm text-gray-600">
+                    In a real application, clicking the button below would redirect you to a secure checkout page.
+                </p>
+                <!-- This link is a simulation. You would replace mySimulatedPaymentLink in the JavaScript with your actual payment link! -->
+                <a id="payment-redirect-button" href="#" target="_blank"
+                   class="mt-6 w-full inline-flex justify-center rounded-lg border border-transparent bg-green-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-green-700 transition-colors cursor-pointer">
+                    Go to Secure Payment (Simulation Link)
+                </a>
+                <button onclick="resetApp()" class="mt-3 w-full inline-flex justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 transition-colors">
+                    Return to Selection
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        // Global state for the selected donation amount
+        let selectedAmount = 0;
+        const presetAmounts = [1, 5, 10, 25, 50, 100];
+        
+        // IMPORTANT: In a real app, you would change this link to your PayPal.me URL, a Stripe Checkout link, or similar.
+        const mySimulatedPaymentLink = "https://www.example.com/secure-payment-gateway";
+
+        const amountGrid = document.getElementById('amount-grid');
+        const customInput = document.getElementById('custom-amount');
+        const donateButton = document.getElementById('donate-button');
+        const integrationGuideModal = document.getElementById('integration-guide-modal');
+        const finalAmountGuideSpan = document.getElementById('final-amount-guide');
+        const paymentRedirectButton = document.getElementById('payment-redirect-button');
+        const customError = document.getElementById('custom-amount-error');
+
+        /**
+         * Renders the preset amount buttons and attaches event listeners.
+         */
+        function renderAmountButtons() {
+            amountGrid.innerHTML = presetAmounts.map(amount => `
+                <button data-amount="${amount}"
+                        class="amount-btn bg-gray-100 text-gray-700 py-3 rounded-lg text-xl font-semibold shadow-sm hover:bg-indigo-100 border-2 border-gray-100 transition-all duration-150">
+                    $${amount}
+                </button>
+            `).join('');
+
+            document.querySelectorAll('.amount-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const amount = parseFloat(button.dataset.amount);
+                    setSelectedAmount(amount);
+                    // Clear custom input when a preset is selected
+                    customInput.value = '';
+                    customError.classList.add('hidden');
+                });
+            });
+        }
+
+        /**
+         * Updates the global state and UI based on the new selected amount.
+         * @param {number} amount
+         */
+        function setSelectedAmount(amount) {
+            selectedAmount = amount;
+            updateButtonState();
+            updateButtonStyles();
+        }
+
+        /**
+         * Updates the styling of the preset buttons to show which one is active.
+         */
+        function updateButtonStyles() {
+            document.querySelectorAll('.amount-btn').forEach(button => {
+                const amount = parseFloat(button.dataset.amount);
+                if (amount === selectedAmount) {
+                    button.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600', 'ring-4', 'ring-indigo-300');
+                    button.classList.remove('bg-gray-100', 'text-gray-700', 'border-gray-100', 'hover:bg-indigo-100');
+                } else {
+                    button.classList.add('bg-gray-100', 'text-gray-700', 'border-gray-100', 'hover:bg-indigo-100');
+                    button.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600', 'ring-4', 'ring-indigo-300');
+                }
+            });
+        }
+
+        /**
+         * Enables or disables the Donate button based on the selected amount.
+         */
+        function updateButtonState() {
+            const isValid = selectedAmount > 0;
+            donateButton.disabled = !isValid;
+            donateButton.textContent = isValid
+                ? `Continue to Payment for $${selectedAmount.toFixed(2)}`
+                : 'Select an Amount';
+        }
+
+        /**
+         * Handles input in the custom amount field.
+         * @param {string} value - The input value.
+         */
+        function handleCustomAmountInput(value) {
+            const amount = parseFloat(value);
+
+            if (isNaN(amount) || amount <= 0) {
+                // Not a valid number or <= 0
+                setSelectedAmount(0);
+                customError.textContent = 'Please enter a valid amount greater than $0.';
+                customError.classList.remove('hidden');
+            } else {
+                // Valid custom amount
+                setSelectedAmount(amount);
+                customError.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Displays the guide modal and prepares the simulated payment link.
+         */
+        function openPaymentGuide() {
+            if (selectedAmount <= 0) { return; }
+
+            console.log(`[PAYMENT GUIDE] Displaying guide for $${selectedAmount.toFixed(2)}.`);
+
+            // Update modal content
+            finalAmountGuideSpan.textContent = `$${selectedAmount.toFixed(2)}`;
+            
+            // Set the simulated redirect link with the amount appended
+            // In a real app, this would be a URL that correctly processes the payment.
+            const fullSimulatedLink = `${mySimulatedPaymentLink}?amount=${selectedAmount.toFixed(2)}&source=donation`;
+            paymentRedirectButton.href = fullSimulatedLink;
+            paymentRedirectButton.textContent = `Pay $${selectedAmount.toFixed(2)} Securely (Simulation Link)`;
+
+            // Show modal
+            integrationGuideModal.classList.remove('hidden');
+            document.querySelector('#integration-guide-modal > div').classList.remove('scale-95');
+        }
+
+        /**
+         * Resets the application state and hides the modal.
+         */
+        function resetApp() {
+            selectedAmount = 0;
+            customInput.value = '';
+            customError.classList.add('hidden');
+            updateButtonStyles();
+            updateButtonState();
+
+            // Hide modal with transition
+            document.querySelector('#integration-guide-modal > div').classList.add('scale-95');
+            setTimeout(() => {
+                integrationGuideModal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Initialize the app on load
+        window.onload = function() {
+            renderAmountButtons();
+            updateButtonState(); // Initial state: disabled button
+
+            // Add listener to the main donate button
+            donateButton.addEventListener('click', openPaymentGuide);
+        };
+    </script>
+</body>
+</html>
